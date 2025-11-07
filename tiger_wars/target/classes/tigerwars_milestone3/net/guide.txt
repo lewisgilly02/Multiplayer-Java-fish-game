@@ -1,0 +1,104 @@
+
+
+This is a guide to this project to outline what does what, and what goes where for my organisation:
+
+
+FLOW:
+server Flow:
+
+The server listens for incoming connections and spawns a new client handler for each connected player.
+
+It continuously updates the game state (including players, AI, and food) in a fixed game loop.
+
+The game state is serialized and sent to all connected clients using an ObjectOutputStream.
+
+Client Flow:
+
+The client connects to the server and continuously listens for game state updates using an ObjectInputStream.
+
+The game state object is deserialized as soon as it is received.
+
+The client then updates its local game world, adjusting player positions, AI movements, and food locations based on the received data.
+
+The client handles rendering independently, using the updated data to draw the game elements.
+
+
+==================== 1. Message Protocol (the gamestate and input files)
+
+InputMessage.java: Holds information about player input (like direction). This is sent from the client to the server.
+
+PlayerState.java: Stores details about each player, like their position on the screen.
+
+GameStateMessage.java: A list of all player states that the server sends to clients to update their view.
+
+
+===================== 2. Server (gameserver.java)
+
+Starts the server and listens for incoming connections from players.
+
+Uses a game loop to continuously update player positions.
+
+Each connected player is handled by a separate client handler, which reads input from that player and updates their position.
+
+The server regularly sends the latest game state to all clients.
+
+
+===================== 3. client (gameclient.java)
+
+connects to the server, sends player input and recieves game state updates
+
+sets up the game window, and handles the player movement
+
+draws players on the screen based on positions recieved from gamestate update.
+
+
+
+===== KNOWN ISSUES
+    collisions seem to be measured in the left corner of the model (javaFX seems to like puttin stuff in the top left corner so prob that; can fix later)
+
+
+    in order to get the sprites you eat to not render in the view, i had to steal sth off the internet, maybe i can come up with my own solution
+
+
+================ future stuff
+
+
+Map border: each client will have a 4 rectangles at each border, if the client detects a player on it, it wont alow further movement (done)
+
+
+
+AI: 
+
+AI will be full handled on the server side; the player will simply render it in
+
+collisions between enemy and player will also be server side. 
+
+there will be an EnemyState class like playerstate to store their position and size (ended up being easier considering the enemy a player) (done)
+
+Perhaps there will be several types of enemies with a variety of behaviors (like pacman) so some will seek food and only approach a nearby player, maybe some will actively SEEK the player
+
+remember to consitently enforce barrier rules on the enemy to stop them wandering out#
+
+ai enemies will be rendered on client side as images.
+
+AI will have an abstract class "AI enemy" as they are all a specific type:
+
+AI common functions:
+
+attributes: x,y (coordinates), speed (player speed is 5), size (random number)
+
+AI must spawn with various levels
+
+
+collisions:
+
+all collisions will be handled server side
+for food:
+if players "hitbox" (however i choose to handle that) intersects that of a food item:
+    remove food item from list
+    make player do a grow() or something
+
+
+NOTE:
+    as for who can eat whom, i was originally gonna do it with the image size, or maybe tie the "size" attribute to the image; this is proving very difficult
+    particularly with regards to keepong the image size. for now will just display the size as a number beneath each character.
